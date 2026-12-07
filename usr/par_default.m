@@ -18,8 +18,8 @@ mul     = 1e-3;     % pore fluid viscosity (water) [Pa s]
 muv     = 1e-5;     % vapour viscosity [Pa s]
 k0      = 1e-10;    % background permeability [m2]
 n       = 3;        % permeability powerlaw [1]
-BDT     = 400;      % brittle-ductile transition Temperature [C]
-kD      = 1e-19;    % ductile permeability [m2]
+BDT     = 500;      % brittle-ductile transition Temperature [C]
+kD      = 1e-17;    % ductile permeability [m2]
 rhol0   = 1000;     % fluid ref density [kg/m3]
 rhov0   = 100;      % vapour ref density [kg/m3]
 grav    = 9.81;     % gravity [m/s2]
@@ -34,7 +34,7 @@ LHm     = 5.50e5/1.2e3; % temperature jump from latent heat of melting [C]
 Tsol    = 800;      % magma solidus temperature [C]
 Tliq    = 1200;     % magma liquidus temperature [C]
 pTm     = 0.75;     % Temp-melt powerlaw coefficient
-ld      = 1e-16;    % dispersivity length [m2]
+ld      = 1;        % dispersivity length [m2]
 
 
 % set initial condition parameters
@@ -82,7 +82,7 @@ Nt      = 1e5;       % max number of time step
 dt      = 1e3;       % initial time step
 
 % set numerical solver parameters
-CFL     = 0.5;         % Courant-Friedrich-Lewy number to limit time step size
+CFL     = 0.75;        % Courant-Friedrich-Lewy number to limit time step size
 Kintp   = 'geometric'; % Darcy mobility interpolation scheme ('arithmetic', 'geometric')
 ADVN    = 'weno5';     % advection scheme
 solver  = 'direct';    % select solver algorithm ('direct' or 'pseudotransient')
@@ -94,6 +94,6 @@ maxit   = 10;          % maximum number of iterations
 % tol     = 1e-7;        % residual tolerance for iterative solver
 % maxit   = 1e6;         % maximum number of iterations
 itpar.fp.damp = 0.90;   % fixed-point iterative damping (0-1)
-itpar.aa.m    = 10;      % Anderson acceleration depth (2-7)
+itpar.aa.m    = 6;      % Anderson acceleration depth (2-7)
 itpar.aa.damp = 0.90;   % Anderson acceleration damping (0-1)
 itpar.aa.reg  = 1e-12;  % Anderson acceleration regularisation (0-1)

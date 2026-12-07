@@ -24,7 +24,7 @@ ld      = 1;        % dispersivity length [m2]
 % set initial condition parameters
 finit   = 'linear';  % initial condition: 'linear' or 'layer'
 f0      = 0.25;     % top/background initial porosity [vol]
-f1      = 0.05;     % base porosity [vol]  
+f1      = 0.10;     % base porosity [vol]  
 df      = 0.001;    % perturbation amplitude [vol]
 
 Tinit   = 'linear';  % initial condition: 'linear' or 'layer'
@@ -49,19 +49,19 @@ smth    = 3;        % smoothness of initial fields
 
 unit    = zeros(Nz,Nx);
 unit(end-2*Nz/10:end-Nz/10+1,(Nx/10+1:end-Nx/10)) = 1;
-funit   = 0.05;
+funit   = 0.15;
 Cunit   = 0.05;
 Tunit   = 850;
 
 T_air   = 10;
 T_wat   = 10;
-C_wat   = 0.001;
+C_wat   = 0.035;
 
 air     = zeros(Nz,Nx);
 air(1:Nz/20,:) = 1;
 wat     = zeros(Nz,Nx);
 wat(Nz/20+1:2*Nz/20,:) = 1;
-wat_evolve = 1;
+wat_evolve = 0;
 
 % set boundary conditions
 BC_T    = {'closed','periodic'};
