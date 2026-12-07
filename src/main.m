@@ -33,13 +33,14 @@ while time <= tend && step <= Nt || max(Ra(:))<100
     fprintf(1,'\n\n*****  step = %d,  time = %1.3e [yr],  step = %1.3e [hr] \n\n',step,time/3600/24/365.25,dt/3600);
 
     % store previous rates of change
-    To    = T;
-    Co    = C;
-    Vo    = V;
-    mqo   = mq;
-    dTdto = dTdt;
-    dCdto = dCdt;
-    dVdto = dVdt;
+    [To, Too]    = deal(T, To);
+    [Co, Coo]    = deal(C, Co);
+    [Vo, Voo]    = deal(V, Vo);
+    [rhoo, rhooo]= deal(rho, rhoo);
+    [mqo, mqoo]  = deal(mq, mqo);
+    dTdto        = dTdt;
+    dCdto        = dCdt;
+    dVdto        = dVdt;
 
     % reset update history
     specrad.T.est = specrad.T.mean + 0.*specrad.T.est;
@@ -58,8 +59,7 @@ while time <= tend && step <= Nt || max(Ra(:))<100
     FHST.p        = 0.*FHST.p;
 
     resnorm = 1e6;
-    pi    = p;
-    it    = 0;
+    it      = 0;
 
 
     %% NONLINEAR SOLVER LOOP

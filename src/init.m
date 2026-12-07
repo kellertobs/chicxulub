@@ -94,12 +94,14 @@ airu = ceil((air(:,[1,1:end])  + air(:,[1:end,end]))./2);
 watw = floor((wat([1,1:end],:) + wat([1:end,end],:))./2);
 watu = ceil((wat(:,[1,1:end])  + wat(:,[1:end,end]))./2);
 
-mq  = max(0,min(1,((T-Tsol)./(Tliq-Tsol)))).^pTm;
-mlt = mq>0.7;
+mq   = max(0,min(1,((T-Tsol)./(Tliq-Tsol)))).^pTm;
+mlt  = 1./(1+exp(-(mq-0.6)./0.05));
+mltw = (mlt([1,1:end],:) + mlt([1:end,end],:))./2;
+mltu = (mlt(:,[1,1:end]) + mlt(:,[1:end,end]))./2;
 
 if any(mlt(:))
-    T_mlt = mean(T(mlt==1),'all');
-    C_mlt = mean(C(mlt==1),'all');
+    T_mlt = sum(mlt(:).*T(:))./sum(mlt(:)+eps);
+    C_mlt = sum(mlt(:).*C(:))./sum(mlt(:)+eps);
     T = (1-mlt).*T + mlt.*T_mlt;
     C = (1-mlt).*C + mlt.*C_mlt;
 end
@@ -135,9 +137,11 @@ res_T = zeros(Nz,Nx);  % residual for temperature equation
 res_C = zeros(Nz,Nx);  % residual for salinity equation
 res_V = zeros(Nz,Nx);  % residual for vapour equation
 
-% initialise vapour phase
+% initialise lithostatic pressure
 rhot  = air.*1.225 + wat.*1000 + (1-air-wat).*2500;
 Plith = 1e5+cumsum(rhot.*grav.*h);
+
+% initialise vapour fraction
 Vq = vapour(T,C,Plith);
 V  = Vq;  Vtop = mean(V(1,:)); Vbot = mean(V(end,:));
 phsr_V = 0.*V;
@@ -147,21 +151,25 @@ mq  = max(0,min(1,((T-Tsol)./(Tliq-Tsol)))).^pTm;
 mlt = mq>0.7;
 
 if any(mlt(:))
-    T_mlt = mean(T(mlt==1),'all');
-    C_mlt = mean(C(mlt==1),'all');
+    T_mlt = sum(mlt(:).*T(:))./sum(mlt(:)+eps);
+    C_mlt = sum(mlt(:).*C(:))./sum(mlt(:)+eps);
+    V_mlt = sum(mlt(:).*V(:))./sum(mlt(:)+eps);
     T = (1-mlt).*T + mlt.*T_mlt;
     C = (1-mlt).*C + mlt.*C_mlt;
-    V = (1-mlt).*V + mlt.*1;
+    V = (1-mlt).*V + mlt.*V_mlt;
 end
 phsr_m = 0.*mq;
+
+
 
 end
 
 % store initial fields
-fin = f;
-Tin = T;
-Cin = C;
-Vin = V;
+fin = f;  fo = f;
+Tin = T;  To = T;
+Cin = C;  Co = C;
+Vin = V;  Vo = V;
+mqo  = mq;
 
 % initialise evolving values 
 if wat_evolve
@@ -198,6 +206,7 @@ else % periodic
 end
 
 update;
+rhoo = rho;
 
 % get dimensionless numbers
 Pr0  = 1./geomean(K(:))./rhol0./kT;

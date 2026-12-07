@@ -35,6 +35,9 @@ end
 % get iterative step size for p-solution
 dtau = (h/2)^2./K;
 
+% get velocity divergence
+Div_v = (diff(w,1,1)./h + diff(u,1,2)./h) .* (1-wat).*(1-air);
+
 % get physical time step
 dt = CFL * min([(h/2)/max(abs(w(:))) , (h/2)/max(abs(u(:))) , (h/2)^2./max(kT+kd(:))]);
 if bnchm; dt = dt_mms; end

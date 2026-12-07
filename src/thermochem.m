@@ -7,8 +7,11 @@ diff_T = diffus(T,kT+kd,h,[1,2],BC_T);
 eqlb_T = -(T_wat-T_air)./tau_eqlb.*wat;
 
 mq     = max(0,min(1,((T-Tsol)./(Tliq-Tsol)))).^pTm;
-mlt    = mq>0.6;
-phsr_m = -(mq - mqo)/5/dt;
+mlt    = 1./(1+exp(-(mq-0.6)./0.05));
+mltw   = (mlt([1,1:end],:) + mlt([1:end,end],:))./2;
+mltu   = (mlt(:,[1,1:end]) + mlt(:,[1:end,end]))./2;
+
+phsr_m = (mq - mqo)/5/dt;
 
 dTdt   = advn_T + diff_T + eqlb_T - phsr_V*LHv - phsr_m*LHm;
 
@@ -27,14 +30,14 @@ end
 
 dTdt = (1-mlt-wat-air).*dTdt + mlt.*dTdt_mlt + wat.*dTdt_wat + air*0;
 
-res_T = (T-To)/dt - (dTdt + dTdto)/2;
+res_T = (3/2*T-4/2*To+1/2*Too) - dTdt*dt;
 
-[T,GHST.T,FHST.T,specrad.T] = iterate(T,res_T*dt,specrad.T,GHST.T,FHST.T,itpar,it/nup);
+[T,GHST.T,FHST.T,specrad.T] = iterate(T,res_T,specrad.T,GHST.T,FHST.T,itpar,it/nup);
 
 
 % set water to evolving reservoir
 if any(mlt(:))
-    T_mlt = mean(T(mlt==1),'all');
+    T_mlt = sum(mlt(:).*T(:))./sum(mlt(:)+eps);
 end
 if wat_evolve
     T_wat = mean(T(wat==1),'all');
@@ -64,14 +67,14 @@ end
 
 dCdt = (1-mlt-wat-air).*dCdt + mlt.*dCdt_mlt+ wat.*dCdt_wat + air*0;
 
-res_C = (C-Co)/(dt+TINY) - (dCdt + dCdto)/2;
+res_C = (3/2*C-4/2*Co+1/2*Coo) - dCdt*dt;
 
-[C,GHST.C,FHST.C,specrad.C] = iterate(C,res_C*dt,specrad.C,GHST.C,FHST.C,itpar,it/nup);
+[C,GHST.C,FHST.C,specrad.C] = iterate(C,res_C,specrad.C,GHST.C,FHST.C,itpar,it/nup);
 
 C = max(0,min(1,C));  % saveguard min/max bounds
 
 if any(mlt(:))
-    C_mlt = mean(C(mlt==1),'all');
+    C_mlt = sum(mlt(:).*C(:))./sum(mlt(:)+eps);
 end
 if wat_evolve
     C_wat = mean(C(wat==1),'all');
@@ -105,13 +108,16 @@ end
 
 dVdt = (1-mlt-wat-air).*dVdt + mlt.*dVdt_mlt + wat.*dVdt_wat + air*0;
 
-res_V = (V-Vo)/(dt+TINY) - (dVdt + dVdto)/2;
+res_V = (3/2*V-4/2*Vo+1/2*Voo) - dVdt*dt;
 
-[V,GHST.V,FHST.V,specrad.V] = iterate(V,res_V*dt,specrad.V,GHST.V,FHST.V,itpar,it/nup);
+[V,GHST.V,FHST.V,specrad.V] = iterate(V,res_V,specrad.V,GHST.V,FHST.V,itpar,it/nup);
 
 V = max(0,min(1,V));  % saveguard min/max bounds
 
 % set water to evolving reservoir
+if any(mlt(:))
+    V_mlt = sum(mlt(:).*V(:))./sum(mlt(:)+eps);
+end
 if wat_evolve
     V_wat = mean(V(wat==1),'all');
 end
