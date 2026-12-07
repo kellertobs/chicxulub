@@ -65,7 +65,8 @@ AAR = [];
 
 ii  = MapP(2:end-1,2:end-1);
 
-rr  = (K2.*Drhoz(2:end,:)-K1.*Drhoz(1:end-1,:))./h.*grav;
+rr  = (K2.*Drhoz(2:end,:)-K1.*Drhoz(1:end-1,:))./h.*grav ...
+    + (1-mlt-air-wat) .* f./rho .* (3/2*rho - 4/2*rhoo + 1/2*rhooo)/dt;
 
 IIR = [IIR; ii(:)]; AAR = [AAR; rr(:)];
 
@@ -100,10 +101,9 @@ gradPz = diff(p(:,2:end-1),1,1)./h;  % vertical gradient
 gradPx = diff(p(2:end-1,:),1,2)./h;  % horizontal gradient
 
 % calculate Darcy segregation speed [m/s]
-w = - Kz .* (gradPz - Drhoz.*grav);% .* (watfz==0);
-u = - Kx .* (gradPx              );% .* (watfx==0);
+w = - Kz .* (gradPz - Drhoz.*grav);
+u = - Kx .* (gradPx              );
 
 % set air and water to zero
-w = w.*(1-airw).*(1-watw);
-u = u.*(1-airu).*(1-watu);
-p = p.*(1-air([1,1:end,end],[1,1:end,end])).*(1-wat([1,1:end,end],[1,1:end,end]));  % set air to zero flow
+w = w.*(1-airw-watw-mltw);
+u = u.*(1-airu-watu-mltu);
